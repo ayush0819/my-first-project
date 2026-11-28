@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Image Gallery</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fb;
+    color: #222;
+}
+
+header {
+    text-align: center;
+    padding: 45px 15px;
+    background: linear-gradient(135deg, #24243e, #302b63, #0f0c29);
+    color: white;
+}
+
+header h1 {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+header p {
+    color: #ddd;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+.filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.filters button {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 25px;
+    background: white;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.filters button:hover,
+.filters button.active {
+    background: #302b63;
+    color: white;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.gallery-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    cursor: pointer;
+    height: 260px;
+    box-shadow: 0 5px 15px #0002;
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+}
+
+.gallery-item:hover img {
+    transform: scale(1.1);
+}
+
+.caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 20px;
+    color: white;
+    background: linear-gradient(transparent, #000b);
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* Lightbox */
+
+.lightbox {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.lightbox.show {
+    display: flex;
+}
+
+.lightbox img {
+    max-width: 85%;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.lightbox p {
+    color: white;
+    margin-top: 15px;
+}
+
+.close, .prev, .next {
+    position: absolute;
+    color: white;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 40px;
+    padding: 10px;
+}
+
+.close {
+    top: 15px;
+    right: 30px;
+}
+
+.prev {
+    left: 20px;
+}
+
+.next {
+    right: 20px;
+}
+
+.close:hover, .prev:hover, .next:hover {
+    color: #aaa;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #24243e;
+    color: white;
+    margin-top: 30px;
+}
+
+/* Responsive Design */
+
+@media(max-width: 768px) {
+    .gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .gallery-item {
+        height: 210px;
+    }
+
+    header h1 {
+        font-size: 28px;
+    }
+}
+
+@media(max-width: 480px) {
+    .gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .gallery-item {
+        height: 250px;
+    }
+
+    .lightbox img {
+        max-width: 95%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>My Image Gallery</h1>
+    <p>Explore the beauty of nature and photography</p>
+</header>
+
+<div class="container">
+
+    <div class="filters">
+        <button class="active" onclick="filterImages('all', this)">All</button>
+        <button onclick="filterImages('nature', this)">Nature</button>
+        <button onclick="filterImages('animals', this)">Animals</button>
+        <button onclick="filterImages('city', this)">City</button>
+    </div>
+
+    <div class="gallery" id="gallery">
+
+        <div class="gallery-item" data-category="nature">
+            <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=800" alt="Mountain landscape">
+            <div class="caption">Beautiful Mountains</div>
+        </div>
+
+        <div class="gallery-item" data-category="nature">
+            <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800" alt="Green forest">
+            <div class="caption">Green Forest</div>
+        </div>
+
+        <div class="gallery-item" data-category="animals">
+            <img src="https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=800" alt="Lion">
+            <div class="caption">Wild Animals</div>
+        </div>
+
+        <div class="gallery-item" data-category="city">
+            <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800" alt="City skyline">
+            <div class="caption">Beautiful City</div>
+        </div>
+
+        <div class="gallery-item" data-category="nature">
+            <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800" alt="Nature">
+            <div class="caption">Nature View</div>
+        </div>
+
+        <div class="gallery-item" data-category="animals">
+            <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=800" alt="Dog">
+            <div class="caption">Cute Animals</div>
+        </div>
+
+        <div class="gallery-item" data-category="city">
+            <img src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=800" alt="Architecture">
+            <div class="caption">City Architecture</div>
+        </div>
+
+        <div class="gallery-item" data-category="nature">
+            <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=800" alt="Sunrise">
+            <div class="caption">Sunrise View</div>
+        </div>
+
+        <div class="gallery-item" data-category="animals">
+            <img src="https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=800" alt="Panda">
+            <div class="caption">Beautiful Wildlife</div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Lightbox -->
+
+<div class="lightbox" id="lightbox">
+
+    <button class="close" onclick="closeLightbox()">×</button>
+
+    <button class="prev" onclick="changeImage(-1)">❮</button>
+
+    <img id="lightboxImg" src="" alt="Gallery preview">
+
+    <p id="imageCaption"></p>
+
+    <button class="next" onclick="changeImage(1)">❯</button>
+
+</div>
+
+<footer>
+    <p>© 2026 My Image Gallery | Designed using HTML, CSS & JavaScript</p>
+</footer>
+
+<script>
+
+const items = document.querySelectorAll(".gallery-item");
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+const imageCaption = document.getElementById("imageCaption");
+
+let currentImages = [];
+let currentIndex = 0;
+
+// Category Filter
+
+function filterImages(category, button) {
+
+    document.querySelectorAll(".filters button")
+        .forEach(btn => btn.classList.remove("active"));
+
+    button.classList.add("active");
+
+    items.forEach(item => {
+
+        if(category === "all" ||
+           item.dataset.category === category) {
+
+            item.style.display = "block";
+
+        } else {
+
+            item.style.display = "none";
+
+        }
+
+    });
+
+}
+
+// Open Lightbox
+
+items.forEach(item => {
+
+    item.addEventListener("click", () => {
+
+        currentImages = Array.from(items).filter(
+            img => img.style.display !== "none"
+        );
+
+        currentIndex = currentImages.indexOf(item);
+
+        showImage();
+
+        lightbox.classList.add("show");
+
+    });
+
+});
+
+function showImage() {
+
+    const item = currentImages[currentIndex];
+
+    lightboxImg.src = item.querySelector("img").src;
+
+    imageCaption.textContent =
+        item.querySelector(".caption").textContent;
+
+}
+
+// Next and Previous
+
+function changeImage(direction) {
+
+    currentIndex += direction;
+
+    if(currentIndex >= currentImages.length) {
+        currentIndex = 0;
+    }
+
+    if(currentIndex < 0) {
+        currentIndex = currentImages.length - 1;
+    }
+
+    showImage();
+
+}
+
+// Close Lightbox
+
+function closeLightbox() {
+    lightbox.classList.remove("show");
+}
+
+// Keyboard Navigation
+
+document.addEventListener("keydown", function(event) {
+
+    if(!lightbox.classList.contains("show")) return;
+
+    if(event.key === "ArrowRight") {
+        changeImage(1);
+    }
+
+    if(event.key === "ArrowLeft") {
+        changeImage(-1);
+    }
+
+    if(event.key === "Escape") {
+        closeLightbox();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
